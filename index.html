@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bario（バリオ）｜佐竹 功 ポートフォリオ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky-top:#8fe0ff;
+  --sky-mid:#5cc4ff;
+  --sky-bottom:#3f8efd;
+  --ground:#3fa34d;
+  --ground-dark:#256b32;
+  --brick:#c9711f;
+  --brick-dark:#7a4413;
+  --block:#ffc93c;
+  --block-dark:#e08a1e;
+  --ink:#1c2340;
+  --paper:#fff8e9;
+  --paper-edge:#f0dfb4;
+  --coin:#ffd447;
+  --coin-dark:#c98a12;
+  --pipe:#3ec95a;
+  --pipe-dark:#1f8a37;
+  --red:#e6432f;
+  --red-dark:#a92318;
+  --white:#ffffff;
+  --shadow-hard:4px 4px 0 var(--ink);
+  --shadow-hard-sm:3px 3px 0 var(--ink);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  font-family:'M PLUS Rounded 1c', sans-serif;
+  color:var(--ink);
+  background:var(--sky-bottom);
+  line-height:1.9;
+}
+.pixel{font-family:'Press Start 2P', cursive; letter-spacing:0.5px;}
+h1,h2,h3,h4{font-family:'Press Start 2P', cursive; line-height:1.6; letter-spacing:0.5px; margin:0;}
+img{max-width:100%; display:block;}
+a{color:inherit;}
+code, .mono{font-family:'JetBrains Mono', monospace;}
+
+/* ---------- HUD (sticky top bar) ---------- */
+.hud{
+  position:sticky; top:0; z-index:50;
+  display:flex; justify-content:space-between; align-items:center;
+  gap:8px; flex-wrap:wrap;
+  background:var(--ink); color:var(--white);
+  padding:10px 18px;
+  font-family:'Press Start 2P', cursive;
+  font-size:11px;
+  border-bottom:4px solid var(--block-dark);
+}
+.hud-item{display:flex; align-items:center; gap:6px;}
+.hud-item .val{color:var(--coin);}
+.hud-brand{font-size:12px; color:var(--white);}
+
+/* ---------- HERO ---------- */
+.hero{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 45%, var(--sky-bottom) 100%);
+  padding:70px 20px 130px;
+  text-align:center;
+}
+.cloud{
+  position:absolute;
+  background:#fff;
+  border-radius:50%;
+  opacity:0.9;
+  box-shadow:0 0 0 4px #fff;
+}
+.cloud::before, .cloud::after{
+  content:"";
+  position:absolute;
+  background:#fff;
+  border-radius:50%;
+}
+.c1{width:70px;height:36px; top:12%; left:8%;}
+.c1::before{width:40px;height:40px; top:-16px; left:8px;}
+.c1::after{width:34px;height:34px; top:-10px; left:36px;}
+.c2{width:100px;height:46px; top:22%; left:70%;}
+.c2::before{width:50px;height:50px; top:-20px; left:14px;}
+.c2::after{width:40px;height:40px; top:-14px; left:52px;}
+.c3{width:56px;height:28px; top:6%; left:45%; opacity:0.7;}
+.c3::before{width:30px;height:30px; top:-12px; left:6px;}
+.c3::after{width:26px;height:26px; top:-8px; left:26px;}
+
+.title-card{
+  position:relative; z-index:2;
+  display:inline-block;
+  padding:10px 20px;
+}
+.title-card h1{
+  font-size:clamp(34px, 8vw, 64px);
+  color:var(--coin);
+  -webkit-text-stroke:3px var(--ink);
+  text-shadow:5px 5px 0 var(--red), 5px 5px 0 var(--ink);
+  margin-bottom:14px;
+}
+.title-logo{
+  max-width:min(520px, 80vw);
+  width:100%;
+  height:auto;
+  margin:0 auto 16px;
+  filter:drop-shadow(4px 4px 0 rgba(0,0,0,0.35));
+}
+.title-card .jp{
+  font-size:14px; color:var(--white); margin-bottom:10px;
+  -webkit-text-stroke:1px var(--ink); text-shadow:2px 2px 0 var(--ink);
+}
+.title-card .subtitle{
+  font-size:12px; color:var(--white); margin-bottom:8px;
+  text-shadow:2px 2px 0 var(--ink);
+}
+.title-card .author{
+  display:inline-block; margin-top:6px;
+  font-size:12px; color:var(--ink);
+  background:var(--white); border:3px solid var(--ink);
+  box-shadow:var(--shadow-hard-sm);
+  padding:6px 14px;
+}
+
+.hero-links{
+  position:relative; z-index:2;
+  margin-top:26px;
+  display:flex; gap:16px; justify-content:center; flex-wrap:wrap;
+}
+.pipe-btn{
+  font-family:'Press Start 2P', cursive;
+  font-size:11px;
+  text-decoration:none;
+  background:var(--pipe);
+  color:var(--white);
+  padding:14px 20px;
+  border:4px solid var(--ink);
+  box-shadow:var(--shadow-hard);
+  transition:transform .1s;
+  display:inline-flex; align-items:center; gap:8px;
+}
+.pipe-btn:hover{transform:translate(2px,2px); box-shadow:2px 2px 0 var(--ink);}
+
+.ground-strip{
+  position:absolute; left:0; right:0; bottom:0; height:60px;
+  background:
+    repeating-linear-gradient(90deg, var(--ground-dark) 0 10px, var(--ground) 10px 40px);
+  border-top:6px solid var(--ground-dark);
+}
+.ground-strip::before{
+  content:"";
+  position:absolute; top:-14px; left:0; right:0; height:14px;
+  background:repeating-linear-gradient(90deg, var(--block) 0 26px, var(--block-dark) 26px 30px);
+}
+
+/* ---------- WORLD MAP NAV ---------- */
+.worldmap-wrap{
+  background:var(--pipe-dark);
+  padding:26px 16px 34px;
+  border-bottom:6px solid var(--ink);
+}
+.worldmap-title{
+  text-align:center; color:var(--white); font-size:12px; margin-bottom:22px;
+}
+.worldmap{
+  max-width:960px; margin:0 auto;
+  display:flex; align-items:center; justify-content:space-between;
+  position:relative; padding:0 6px;
+  flex-wrap:wrap; gap:14px 0;
+}
+.worldmap::before{
+  content:"";
+  position:absolute; top:22px; left:4%; right:4%; height:6px;
+  background:repeating-linear-gradient(90deg, var(--coin) 0 10px, transparent 10px 20px);
+  z-index:0;
+}
+.stage-node{
+  position:relative; z-index:1;
+  flex:1 1 auto;
+  min-width:90px;
+  display:flex; flex-direction:column; align-items:center;
+  text-decoration:none; color:var(--white);
+  cursor:pointer; background:none; border:none;
+  font-family:'M PLUS Rounded 1c', sans-serif;
+}
+.stage-node .dot{
+  width:44px; height:44px;
+  background:var(--red);
+  border:4px solid var(--ink);
+  color:var(--white);
+  font-family:'Press Start 2P', cursive;
+  font-size:11px;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:var(--shadow-hard-sm);
+  transition:transform .15s, background .2s;
+}
+.stage-node.active .dot{background:var(--coin); color:var(--ink); transform:scale(1.15) translateY(-3px);}
+.stage-node .label{margin-top:8px; font-size:11px; text-align:center; max-width:100px;}
+
+/* ---------- SECTIONS / STAGES ---------- */
+main{background:var(--sky-mid); padding-bottom:10px;}
+.stage{
+  padding:56px 18px 64px;
+  border-bottom:6px dashed rgba(255,255,255,0.5);
+}
+.stage:nth-of-type(odd){background:var(--sky-mid);}
+.stage:nth-of-type(even){background:#4aa0f5;}
+.stage-inner{max-width:900px; margin:0 auto;}
+
+.stage-num{
+  display:inline-block;
+  background:var(--red);
+  color:var(--white);
+  font-family:'Press Start 2P', cursive;
+  font-size:11px;
+  padding:6px 12px;
+  border:3px solid var(--ink);
+  box-shadow:var(--shadow-hard-sm);
+  margin-bottom:14px;
+}
+.stage h2{
+  font-size:clamp(18px,3.6vw,24px);
+  color:var(--coin);
+  -webkit-text-stroke:2.5px var(--ink);
+  paint-order:stroke fill;
+  text-shadow:3px 3px 0 var(--ink), 3px 3px 0 var(--ink);
+  margin-bottom:22px;
+}
+.stage h3{font-size:14px; color:var(--ink); margin:30px 0 14px;}
+.panel{
+  background:var(--paper);
+  border:4px solid var(--ink);
+  box-shadow:var(--shadow-hard);
+  padding:26px 24px;
+  margin-bottom:22px;
+}
+.panel p{margin:0 0 12px;}
+.panel p:last-child{margin-bottom:0;}
+.panel h4{
+  font-family:'M PLUS Rounded 1c', sans-serif;
+  font-weight:800; font-size:16px; color:var(--pipe-dark);
+  margin:0 0 8px; display:flex; align-items:center; gap:8px;
+}
+.panel h4::before{content:"🍄"; font-size:15px;}
+
+/* stat card (status screen) */
+.stat-grid{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:0; border:4px solid var(--ink); box-shadow:var(--shadow-hard);
+  background:var(--ink);
+}
+.stat-cell{
+  background:var(--paper);
+  padding:16px 18px;
+  border:1px solid var(--paper-edge);
+}
+.stat-cell dt{
+  font-family:'Press Start 2P', cursive;
+  font-size:9px; color:var(--pipe-dark); margin-bottom:8px;
+}
+.stat-cell dd{margin:0; font-size:14px;}
+
+/* code / pipe collapsible */
+.pipe-details{
+  border:4px solid var(--ink);
+  box-shadow:var(--shadow-hard);
+  margin-bottom:18px;
+  background:var(--paper);
+}
+.pipe-details summary{
+  cursor:pointer;
+  list-style:none;
+  background:var(--pipe);
+  color:var(--white);
+  font-family:'Press Start 2P', cursive;
+  font-size:12px;
+  padding:16px 20px;
+  display:flex; align-items:center; gap:12px;
+  border-bottom:4px solid var(--ink);
+}
+.pipe-details summary::-webkit-details-marker{display:none;}
+.pipe-details summary::before{content:"▶"; font-size:11px; transition:transform .15s;}
+.pipe-details[open] summary::before{transform:rotate(90deg);}
+.pipe-details summary .tube{
+  width:26px; height:26px; background:var(--pipe-dark);
+  border:2px solid var(--ink); flex-shrink:0;
+}
+.code-groups{padding:18px 22px; columns:2 220px; column-gap:26px;}
+.code-groups h5{
+  font-family:'Press Start 2P', cursive; font-size:9px;
+  color:var(--brick-dark); margin:14px 0 6px; break-after:avoid;
+}
+.code-groups ul{margin:0 0 6px; padding-left:18px; break-inside:avoid;}
+.code-groups li{font-family:'JetBrains Mono', monospace; font-size:12.5px; margin-bottom:3px;}
+.note-box{
+  background:var(--block); border:3px dashed var(--ink);
+  padding:10px 16px; font-size:12.5px; margin:0 22px 18px;
+}
+
+/* screenshot / item block placeholder */
+.shot-row{display:flex; gap:16px; flex-wrap:wrap; margin:18px 0;}
+.shot{
+  flex:1 1 260px;
+  max-width:100%;
+  border:4px solid var(--ink);
+  box-shadow:var(--shadow-hard-sm);
+  overflow:hidden;
+}
+.shot .frame{
+  background:
+    repeating-conic-gradient(var(--block) 0% 25%, var(--block-dark) 0% 50%) 0 0/24px 24px;
+  height:220px;
+  display:flex; align-items:center; justify-content:center;
+  overflow:hidden;
+}
+.shot img{
+  max-width:100%; max-height:100%;
+  width:auto; height:auto;
+  object-fit:contain;
+  display:block;
+}
+.shot .cap{
+  background:var(--ink); color:var(--white);
+  font-family:'JetBrains Mono', monospace; font-size:11px;
+  padding:7px 10px;
+  border-top:4px solid var(--ink);
+}
+
+/* quote / dialogue box */
+.dialogue{
+  position:relative;
+  background:var(--white); border:4px solid var(--ink);
+  box-shadow:var(--shadow-hard);
+  padding:20px 22px; margin:24px 0; font-size:14.5px;
+}
+.dialogue::after{
+  content:""; position:absolute; left:34px; bottom:-16px;
+  border-width:16px 10px 0; border-style:solid;
+  border-color:var(--ink) transparent transparent;
+}
+.dialogue::before{
+  content:""; position:absolute; left:37px; bottom:-11px;
+  border-width:13px 7px 0; border-style:solid;
+  border-color:var(--white) transparent transparent; z-index:1;
+}
+
+.back-to-toc{
+  display:inline-flex; align-items:center; gap:8px;
+  margin-top:28px; text-decoration:none; color:var(--ink);
+  background:var(--block); border:3px solid var(--ink); box-shadow:var(--shadow-hard-sm);
+  padding:8px 14px; font-size:12px; font-family:'Press Start 2P', cursive;
+}
+
+/* TOC in overview stage styled like world select list */
+.toc-list{list-style:none; margin:0; padding:0; display:grid; gap:8px;}
+.toc-list a{
+  display:block; text-decoration:none; color:var(--ink);
+  background:var(--white); border:3px solid var(--ink);
+  padding:10px 14px; font-size:13px;
+}
+.toc-list a:hover{background:var(--block);}
+.toc-sub{padding-left:24px; margin-top:6px; display:grid; gap:6px;}
+.toc-sub a{font-size:12px; border-style:dashed;}
+
+/* footer goal */
+footer{
+  background:var(--ink); color:var(--white); text-align:center;
+  padding:70px 20px 50px; position:relative; overflow:hidden;
+}
+.flagpole{
+  width:6px; height:150px; background:#ddd; margin:0 auto 0;
+  position:relative;
+}
+.flag{
+  position:absolute; top:0; left:6px; width:0; height:0;
+  border-style:solid; border-width:22px 0 22px 34px;
+  border-color:transparent transparent transparent var(--red);
+  animation:wave 1.6s ease-in-out infinite alternate;
+  transform-origin:left center;
+}
+@keyframes wave{from{transform:rotate(0deg);} to{transform:rotate(-8deg);}}
+footer h2{color:var(--coin); font-size:22px; margin:18px 0 14px;}
+footer p{max-width:560px; margin:0 auto 8px; font-size:13.5px; color:#cfe8ff;}
+footer .credit{margin-top:26px; font-size:10px; color:#8ea6d6; font-family:'Press Start 2P', cursive;}
+
+@media (max-width:640px){
+  .code-groups{columns:1;}
+  .worldmap{gap:18px 4px;}
+  .stage-node .label{display:none;}
+}
+@media (prefers-reduced-motion: reduce){
+  .flag{animation:none;}
+  html{scroll-behavior:auto;}
+}
+</style>
+</head>
+<body>
+
+<div class="hud">
+  <span class="hud-brand pixel">BARIO PORTFOLIO</span>
+  <span class="hud-item">🪙<span class="val" id="coinCount">00</span></span>
+  <span class="hud-item">🌍<span class="val" id="worldLabel">1-1</span></span>
+</div>
+
+<header class="hero">
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div class="cloud c3"></div>
+  <div class="title-card">
+    <img class="title-logo" src="title.png" alt="BARIO">
+    <div class="jp">バリオ</div>
+    <div class="subtitle">1人制作／3Dアクションゲーム ポートフォリオ</div>
+    <div class="author">氏名：佐竹 功（さたけ いさお）</div>
+  </div>
+  <div class="hero-links">
+    <a class="pipe-btn" href="https://github.com/SatakeIsao/stkBario" target="_blank" rel="noopener">💻 GitHub</a>
+    <a class="pipe-btn" href="https://youtu.be/ke94nFQVAqU" target="_blank" rel="noopener">🎥 プレイ動画</a>
+  </div>
+  <div class="ground-strip"></div>
+</header>
+
+<div class="worldmap-wrap">
+  <p class="worldmap-title pixel">— WORLD SELECT —</p>
+  <nav class="worldmap" id="worldmap">
+    <a class="stage-node" data-target="#overview"><span class="dot">1-1</span><span class="label">作品概要</span></a>
+    <a class="stage-node" data-target="#code"><span class="dot">1-2</span><span class="label">担当ソース</span></a>
+    <a class="stage-node" data-target="#manual"><span class="dot">1-3</span><span class="label">操作説明</span></a>
+    <a class="stage-node" data-target="#gamedetail"><span class="dot">1-4</span><span class="label">ゲーム詳細</span></a>
+    <a class="stage-node" data-target="#system"><span class="dot">2-1</span><span class="label">システム設計</span></a>
+    <a class="stage-node" data-target="#uiux"><span class="dot">2-2</span><span class="label">UI・UX設計</span></a>
+  </nav>
+</div>
+
+<main>
+
+<section class="stage" id="overview">
+  <div class="stage-inner">
+    <span class="stage-num pixel">STAGE 1-1</span>
+    <h2>作品概要</h2>
+
+    <div class="stat-grid panel" style="padding:0; border:none; box-shadow:none;">
+      <div class="stat-grid">
+        <div class="stat-cell"><dt>タイトル</dt><dd>Bario（バリオ）</dd></div>
+        <div class="stat-cell"><dt>制作人数</dt><dd>1人</dd></div>
+        <div class="stat-cell"><dt>制作期間</dt><dd>2026年2月〜2026年3月（2か月間）</dd></div>
+        <div class="stat-cell"><dt>ゲームジャンル</dt><dd>3Dアクションゲーム</dd></div>
+        <div class="stat-cell"><dt>プレイ人数</dt><dd>1人</dd></div>
+        <div class="stat-cell"><dt>使用言語</dt><dd>C++ / HLSL</dd></div>
+        <div class="stat-cell"><dt>使用ツール</dt><dd>Visual Studio 2026 / VSCode / Photoshop 2026 / 3ds Max 2024 / Effekseer / GitHub / Fork / Trello</dd></div>
+        <div class="stat-cell"><dt>開発環境</dt><dd>学校内製の簡易エンジン / Windows 11</dd></div>
+      </div>
+    </div>
+
+    <div class="dialogue">
+      ジャンプとパンチを使う3Dアクションゲーム。制限時間内にコインを集め、スライムを倒しながらゴールを目指す1人制作タイトルです。以下、目次代わりのワールドマップから各セクションへジャンプできます。
+    </div>
+
+    <h3>目次（ワールドマップ）</h3>
+    <ul class="toc-list">
+      <li><a href="#code">担当ソースコード</a></li>
+      <li><a href="#manual">操作説明</a></li>
+      <li>
+        <a href="#gamedetail">ゲーム説明</a>
+        <div class="toc-sub">
+          <a href="#gamedetail">◇ゲーム詳細</a>
+          <a href="#system">◇こだわり①：システム（GhostBody／開発環境）</a>
+          <a href="#uiux">◇こだわり②：UI・UX設計</a>
+        </div>
+      </li>
+    </ul>
+    <a class="back-to-toc" href="#worldmap">⬆ ワールドマップへ</a>
+  </div>
+</section>
+
+<section class="stage" id="code">
+  <div class="stage-inner">
+    <span class="stage-num pixel">STAGE 1-2</span>
+    <h2>担当ソースコード</h2>
+    <p style="color:#fff; text-shadow:2px 2px 0 var(--ink); font-size:13.5px;">土管（パイプ）をクリックして中身を確認できます。</p>
+
+    <details class="pipe-details" open>
+      <summary><span class="tube"></span>ゲーム部分</summary>
+      <div class="code-groups">
+        <h5>actor</h5>
+        <ul>
+          <li>Actor.cpp / .h</li><li>ActorState.cpp / .h</li><li>ActorStateMachine.cpp / .h</li>
+          <li>ActorStatus.cpp / .h</li><li>BattleCharacter.cpp / .h</li><li>CharacterSteering.cpp / .h</li>
+          <li>EventCharacter.cpp / .h</li><li>Gimmick.cpp / .h</li><li>Types.h</li>
+        </ul>
+        <h5>battle</h5>
+        <ul><li>BattleManager.cpp / .h</li></ul>
+        <h5>camera</h5>
+        <ul>
+          <li>CameraCommon.cpp / .h</li><li>CameraController.cpp / .h</li>
+          <li>CameraManager.cpp / .h</li><li>CameraSteering.cpp / .h</li>
+        </ul>
+        <h5>collision</h5>
+        <ul>
+          <li>BoundingVolume.cpp / .h</li><li>BroadphaseImpl.cpp / .h</li><li>BroadphaseInterface.cpp / .h</li>
+          <li>CollisionHitManager.cpp / .h</li><li>GhostBody.cpp / .h</li><li>GhostBodyManager.cpp / .h</li>
+          <li>GhostPrimitive.cpp / .h</li><li>PhysicalBody.cpp / .h</li><li>Types.h</li>
+        </ul>
+        <h5>core</h5>
+        <ul>
+          <li>BinaryParameterLoader.h</li><li>Fade.cpp / .h</li><li>ParameterLoader.cpp / .h</li>
+          <li>ParameterManager.cpp / .h</li><li>PauseManager.cpp / .h</li><li>PauseManagerObject.cpp / .h</li>
+          <li>TaskSchedulerSystem.cpp / .h</li>
+        </ul>
+        <h5>effect</h5>
+        <ul><li>EffectManager.cpp / .h</li><li>Types.h</li></ul>
+        <h5>gimmick</h5>
+        <ul><li>WarpSystem.cpp / .h</li></ul>
+        <h5>math</h5>
+        <ul><li>Transform.cpp / .h</li></ul>
+        <h5>memory</h5>
+        <ul><li>Allocator.cpp / .h</li><li>Memory.cpp / .h</li></ul>
+        <h5>scene</h5>
+        <ul>
+          <li>BattleScene.cpp / .h</li><li>BootScene.cpp / .h</li><li>DebugScene.cpp / .h</li>
+          <li>GameClearScene.cpp / .h</li><li>GameOverScene.cpp / .h</li><li>IScene.cpp / .h</li>
+          <li>SceneManager.cpp / .h</li><li>StartupScene.cpp / .h</li><li>TitleScene.cpp / .h</li>
+        </ul>
+        <h5>sound</h5>
+        <ul><li>SoundManager.cpp / .h</li><li>Types.h</li></ul>
+        <h5>ui</h5>
+        <ul>
+          <li>AwardManager.cpp / .h</li><li>AwardMenu.cpp / .h</li><li>BattleSequence.cpp / .h</li>
+          <li>GameOverMenu.cpp / .h</li><li>HPBar.cpp / .h</li><li>InGameUI.cpp / .h</li>
+          <li>Layout.cpp / .h</li><li>ManualMenu.cpp / .h</li><li>Menu.cpp / .h</li>
+          <li>PauseMenu.cpp / .h</li><li>ResultMenu.cpp / .h</li><li>ReturnToTitleMenu.cpp / .h</li>
+          <li>SoundOptionMenu.cpp / .h</li><li>TitleMenu.cpp / .h</li><li>UIAnimation.cpp / .h</li>
+          <li>UIAnimationFactory.h</li><li>UIAnimationParameter.h</li><li>UIParts.cpp / .h</li>
+        </ul>
+        <h5>util</h5>
+        <ul>
+          <li>BinaryParameterTest.cpp / .h</li><li>convert_parameters.py</li><li>CRC32.h</li>
+          <li>Curve.cpp / .h</li><li>JobSystem.h</li><li>ParallelFor.h</li><li>ThreadPool.h</li><li>util.cpp / .h</li>
+        </ul>
+        <h5>Gameディレクトリ直下</h5>
+        <ul><li>Application.cpp / .h</li><li>main.cpp</li><li>stdafx.cpp / .h</li><li>Types.h</li></ul>
+      </div>
+    </details>
+
+    <details class="pipe-details">
+      <summary><span class="tube"></span>エンジン</summary>
+      <p class="note-box">太字＝改造のみ担当</p>
+      <div class="code-groups" style="columns:1;">
+        <ul>
+          <li>Bloom.cpp / .h</li><li>CameraCollisionSolver.cpp / .h</li><li>CircularGaugeRender.cpp / .h</li>
+          <li>CollisionObject.cpp / .h</li><li>FontRender.cpp / .h</li><li>IRenderer.cpp / .h</li>
+          <li><b>k2EngineLow.cpp / .h</b></li><li>LevelRender.cpp / .h</li><li>MapChipRender.cpp / .h</li>
+          <li>ModelRender.cpp / .h</li><li>MyRenderer.cpp / .h</li><li>PointLight.cpp / .h</li>
+          <li>RenderingEngine.cpp / .h</li><li>SceneLight.cpp / .h</li><li>Shadow.cpp / .h</li>
+          <li>Shadowing.cpp / .h</li><li>SkyCube.cpp / .h</li><li>SpringCamera.cpp / .h</li>
+          <li>SpriteRender.cpp / .h</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="pipe-details">
+      <summary><span class="tube"></span>シェーダー</summary>
+      <div class="code-groups" style="columns:1;">
+        <ul>
+          <li>circularGauge.fx</li><li>coolTime.fx</li><li>debugWireFrame.fx</li><li>gaussianBlur.fx</li>
+          <li>model.fx</li><li>postEffect.fx</li><li>drawShadowMap.fx</li><li>skyCube.fx</li><li>sprite.fx</li>
+        </ul>
+      </div>
+    </details>
+    <a class="back-to-toc" href="#worldmap">⬆ ワールドマップへ</a>
+  </div>
+</section>
+
+<section class="stage" id="manual">
+  <div class="stage-inner">
+    <span class="stage-num pixel">STAGE 1-3</span>
+    <h2>操作説明</h2>
+    <div class="shot-row">
+      <div class="shot"><div class="frame"><img src="manual.png" alt="操作説明"></div><div class="cap">manual.png</div></div>
+    </div>
+    <a class="back-to-toc" href="#worldmap">⬆ ワールドマップへ</a>
+  </div>
+</section>
+
+<section class="stage" id="gamedetail">
+  <div class="stage-inner">
+    <span class="stage-num pixel">STAGE 1-4</span>
+    <h2>◇ゲーム詳細</h2>
+    <div class="dialogue">
+      このゲームは、ジャンプとパンチを使うアクションゲームです。制限時間内に、コインを集めたり、スライムを倒しながらゴールに向かうことが目的です。
+    </div>
+    <div class="shot-row">
+      <div class="shot"><div class="frame"><img src="inGame_coin.png" alt="コイン取得シーン"></div><div class="cap">inGame_coin.png</div></div>
+      <div class="shot"><div class="frame"><img src="inGame_punch.png" alt="パンチアクション"></div><div class="cap">inGame_punch.png</div></div>
+    </div>
+    <a class="back-to-toc" href="#worldmap">⬆ ワールドマップへ</a>
+  </div>
+</section>
+
+<section class="stage" id="system">
+  <div class="stage-inner">
+    <span class="stage-num pixel">STAGE 2-1</span>
+    <h2>◇技術的なこだわり①：システム</h2>
+
+    <h3 id="ghostbody">独自のトリガー判定システム「GhostBody」</h3>
+    <div class="panel">
+      <p>アクションゲームを作るにあたり、最初はすべて物理エンジン（BulletPhysics）を使って当たり判定を行おうとしました。しかし、「攻撃のダメージ判定」や「敵の視野」など、すり抜けるが接触だけ検知したいという処理には、物理エンジンをそのまま使うのは処理が重くて扱いづらいと感じ、自作のセンサーシステム「GhostBody」を作成しました。処理負荷を下げる工夫と、バグが起きにくい設計にこだわっています。</p>
+
+      <h4>1. 「総当たり」をやめて処理を軽くする工夫</h4>
+      <p>当たり判定をすべてのキャラクターやギミック同士で計算すると処理落ちしてしまうと学んだため、判定処理を分ける工夫をしました。まずは「近くにいるペア」だけをリストアップする広域判定を実装。さらに、細かい判定の直前にも「お互いを囲む大きな球」の距離を測り、届いていなければ重い計算をスキップする（早期リターン）処理を入れることで、パフォーマンスを最適化しています。</p>
+
+      <h4>2. ビット演算で「誰が何と当たるか」をスマートに管理</h4>
+      <p>制作初期は「もし相手が敵だったら…」という判定を if 文で書いていましたが、ギミックが増えるたびにコードが複雑化し可読性が低下。そこでビット演算を使って管理するようにしました。プレイヤーの属性（Attribute）を <code>1 &lt;&lt; 0</code> にし、当たりたい相手（Mask）を <code>Enemy | Pipe | Coin</code> に設定することで、複雑な条件も一瞬のビット計算で判定できるようにしました。</p>
+
+      <h4>3. メモリリークを起こさないための自動管理</h4>
+      <p>攻撃のたびに当たり判定を作ったり消したりする中で、消し忘れによるバグやメモリリークを防ぐため、リソース確保と初期化をまとめる設計を採用。<code>GhostBody</code> が作られたら自動でマネージャーに登録され、デストラクタで自動的にリストから外れる仕組みにしています。<code>std::unique_ptr</code> により、新しい判定を作り直すだけで古いメモリが安全に消えるようにしました。</p>
+
+      <h4>4. 「判定」と「リアクション」を分割</h4>
+      <p>当たったか調べるループ処理の中で直接HPを減らしたりキャラクターをワープさせたりすると、エラーが起きやすくなることに気づきました。そこで専用の <code>CollisionHitManager</code> クラスを作成。当たったペアの情報をいったんリストに保存し、すべての判定が終わったあとにまとめてダメージ処理やノックバック処理を行うことで、処理の順序を整理し予期せぬバグを減らしました。</p>
+    </div>
+
+    <h3 id="devenv">「開発環境の構築」と「C++のバグ対策」</h3>
+    <div class="panel">
+      <p>「ジャンプの挙動を少し変えるだけでビルドに何十秒も待たされる」「時間差の処理を入れると原因不明のクラッシュが起きる」という問題に、根本的なシステム構造から取り組みました。</p>
+
+      <h4>1. 「JSONホットリロード」</h4>
+      <p>アクションゲームの面白さは「手触り」で決まると考えています。C++コードに直接数値を書くと微調整のたびにコンパイル待ちが発生するため、独自の「ホットリロード機能」を実装しました。パラメータやUIレイアウト情報を外部JSONで管理し、ファイルの最終更新時刻を毎フレーム監視。ゲームを起動したままJSONを上書き保存すると即座に反映され、遊びながら数値を変更できる環境を実現しました。</p>
+
+      <h4>2. 「タスクスケジューラ」</h4>
+      <p>「パンチアニメーションの0.1秒後に当たり判定を出し、さらに0.1秒後に消す」といった遅延処理を安全に実装するため、ラムダ式で処理を予約できる <code>TaskSchedulerSystem</code> を自作しました。</p>
+      <p><b>直面した絶望的なクラッシュ：</b>最初は <code>std::vector</code> にタスクを詰め込みループで実行していましたが、実行中のタスクの中でさらに新しいタスクが予約される瞬間にクラッシュが発生。</p>
+      <p><b>原因の究明：</b>ループ中に配列へ <code>push_back</code> したことでメモリ領域の再確保が走り、参照アドレスが破壊されるイテレータ無効化が原因でした。</p>
+      <p><b>構造レベルの解決策：</b>タスクのリストを「今のフレームで実行するもの」と「次のフレームに回すもの（<code>pendingNextFrameEvents_</code>）」の2つに完全分離するダブルバッファ構造へ再設計。フレーム最後に <code>swap</code> で安全に入れ替えることで、複雑な遅延処理が連鎖してもクラッシュしないスケジューラを完成させました。</p>
+    </div>
+    <a class="back-to-toc" href="#worldmap">⬆ ワールドマップへ</a>
+  </div>
+</section>
+
+<section class="stage" id="uiux">
+  <div class="stage-inner">
+    <span class="stage-num pixel">STAGE 2-2</span>
+    <h2>◇技術的なこだわり②：UI・UX設計</h2>
+
+    <h3>「見た目」と「処理」を分けたUIシステム</h3>
+    <div class="panel">
+      <p>「ボタンの位置を少しずらすだけで、毎回C++のコードを書き換えてビルドを待たなければならない」というUI調整の煩わしさに直面し、UIの仕組みを根本から作り直しました。</p>
+      <h4>1. 「UIParts」「Layout」「Menu」の3層構造</h4>
+      <p>最初は画像表示・座標指定・入力処理が全部1つのファイルに書かれていましたが、役割を3つのクラスに分離しました。</p>
+      <div class="stat-grid" style="margin-bottom:14px;">
+        <div class="stat-cell"><dt>UIParts（部品）</dt><dd>画像やテキストなど画面を構成する最小単位</dd></div>
+        <div class="stat-cell"><dt>Layout（見た目）</dt><dd>複数のUIPartsを並べて1つの画面を作る</dd></div>
+        <div class="stat-cell"><dt>Menu（処理）</dt><dd>カーソル移動や決定ボタンなど入力判定・ロジックを担当</dd></div>
+      </div>
+      <p>見た目（Layout）と処理（Menu）を完全に分けたことで、修正すべきコードが明確になりバグが減りました。</p>
+      <h4>2. JSONを使った自動レイアウト</h4>
+      <p>C++コードに直接座標を書くのをやめ、UIの配置データを外部JSON（<code>titleMenu.json</code> など）にまとめました。<code>Layout</code> クラスがJSONを読み込み設定どおりに自動配置するため、ゲームを起動したまま数値を書き換えるだけでUIが動くようになり、ビルド待ちのストレスを解消しました。</p>
+      <h4>3. 親クラス（Menu）を作ってUI量産のスピードアップ</h4>
+      <p>タイトル・ポーズ・ゲームオーバーなど複数のUI画面で共通する処理（フェードイン・アウト、カーソル移動音など）を親クラス <code>Menu</code> にまとめ、新規画面は継承してその画面固有の処理だけを書けば済むように設計しました。</p>
+    </div>
+
+    <h3>「称号」システムと、ターゲット層に寄り添った設計</h3>
+    <div class="panel">
+      <p>ゲームを1回遊んで終わりにせず、繰り返し遊んでもらうためのやり込み要素として、独自の「称号」システムを実装しました。</p>
+      <h4>1. 過去作の反省を活かしたモチベーション設計</h4>
+      <p>以前制作したゲームではやり込み要素が「スコア」と「ランク」のみで、遊びのバリエーションが少ない課題がありました。本作ではプレイヤーの「作業興奮」を引き出すため称号システムを導入。現在15種類の称号（随時追加予定）を用意し、様々なプレイスタイルで目標達成の楽しさを提供しています。</p>
+      <div class="shot-row"><div class="shot"><div class="frame"><img src="result.png" alt="リザルト画面の称号表示"></div><div class="cap">result.png</div></div></div>
+      <h4>2. 「もう1回遊びたい！」を生み出すゲームサイクル</h4>
+      <p>獲得した称号はゲームを閉じるまで状態が引き継がれる仕様にし、「次はあの称号を狙おう」という次のプレイへの動機付けを生み出しています。</p>
+      <h4>3. ターゲット層に合わせたUI設計</h4>
+      <p>メインターゲットは小学校低学年〜中学年を想定。獲得条件を隠さず、タイトルシーンの「しょうごう」ページで一覧表示することで、小さな子供でも直感的に目標を立てて遊べる設計にしました。</p>
+      <div class="shot-row"><div class="shot"><div class="frame"><img src="award.png" alt="称号一覧画面"></div><div class="cap">award.png</div></div></div>
+    </div>
+
+    <h3>「ポーズ機能」</h3>
+    <div class="panel">
+      <p>ゲームプレイを一時中断した際のストレスをなくし、快適に遊び続けられるよう、ポーズ機能の見た目と画面遷移フローにこだわりました。</p>
+      <h4>1. 「小窓」表示と、メリハリのあるUIレイアウト</h4>
+      <p>ポーズメニューを開いた際、あえて画面全体を黒塗りにせず「小窓」サイズで表示。ポーズ中でもインゲームの状況を視覚的に把握でき、没入感を削ぎません。音声調整画面など進行に直接関係のない場面では全画面表示に切り替えるなど、目的に合わせて使い分けています。</p>
+      <div class="shot-row">
+        <div class="shot"><div class="frame"><img src="pausePanel.png" alt="ポーズパネル"></div><div class="cap">pausePanel.png</div></div>
+        <div class="shot"><div class="frame"><img src="volumeSettingPanel.png" alt="音量設定パネル"></div><div class="cap">volumeSettingPanel.png</div></div>
+      </div>
+      <h4>2. シームレスな画面遷移</h4>
+      <p>「最初からやり直したい」「タイトルに戻りたい」というときにストレスなくすぐ遷移できるフローを構築。ゲームを毎回立ち上げ直す手間をなくし、テンポ良く繰り返し遊べるサイクルを実現しています。</p>
+      <div class="shot-row"><div class="shot"><div class="frame"><img src="rerurnToTitlePanel.png" alt="タイトルへ戻る確認パネル"></div><div class="cap">rerurnToTitlePanel.png</div></div></div>
+      <h4>3. 安全なUIステート管理</h4>
+      <p>ポーズ画面⇔オプション画面⇔タイトル遷移確認画面という複雑な遷移のために専用クラス <code>PauseManager</code> を作成。「小窓を閉じるアニメーションが完全に終わってから次の画面を開く」というステート管理を徹底し、ボタン連打によるUI重なりや操作不能バグを未然に防いでいます。</p>
+    </div>
+
+    <h3>「タイマー演出」と没入感を高めるUI配置</h3>
+    <div class="panel">
+      <h4>1. タイマーアニメーション</h4>
+      <p>ただ数字が減るだけではアクションに集中しているプレイヤーの意識に上りにくいと考え、残り時間が「100秒・50秒・30秒」の区切りに達した瞬間、UI全体を拡縮させ一瞬点滅させるアニメーションを追加。視界の隅の動きで時間経過を直感的に気づける仕組みにしました。</p>
+      <div class="shot-row"><div class="shot"><div class="frame"><img src="timer100.gif" alt="タイマー演出アニメーション"></div><div class="cap">timer100.gif</div></div></div>
+      <h4>2. 「赤点滅」</h4>
+      <p>残り時間が30秒を切るとタイマーが赤く点滅し続けるように変化。終盤に向けてあえてプレイヤーを焦らせることで、クリアした時の達成感がより大きくなるようメリハリをコントロールしました。</p>
+      <div class="shot-row"><div class="shot"><div class="frame"><img src="timerRed.gif" alt="タイマー赤点滅演出"></div><div class="cap">timerRed.gif</div></div></div>
+      <h4>3. 没入感を最優先した画面レイアウト</h4>
+      <p>タイマーだけでなくHPバーやコイン獲得数もすべて画面端に寄せて配置。プレイヤーの視線が集中する画面中央をUIで隠さないようにし、操作の邪魔をせずゲーム世界に没入できる画面設計を心がけました。</p>
+      <div class="shot-row"><div class="shot"><div class="frame"><img src="inGame_ui.png" alt="インゲームUI全体配置"></div><div class="cap">inGame_ui.png</div></div></div>
+    </div>
+
+    <h3>「画面シーケンス」の演出</h3>
+    <div class="panel">
+      <p>テキストをただ表示するだけでなく、UIアニメーションを通してユーザーの感情を揺さぶり、没入感を高める演出にこだわりました。</p>
+      <h4>1. 「READY... GO!」の演出</h4>
+      <p>ゲーム開始の瞬間、ユーザーの意識を一気に世界へ引き込むため緩急をつけました。READYは文字を徐々に縮小させ、スタートダッシュに向けて力を溜めるブレーキを表現。GO!は文字を急拡大させ同時にアルファ値を下げてフェードアウトし、疾走感を後押ししています。</p>
+      <div class="shot-row"><div class="shot"><div class="frame"><img src="READY_GO.gif" alt="READY GO演出"></div><div class="cap">READY_GO.gif</div></div></div>
+      <h4>2. リザルトアニメーション</h4>
+      <p>ゲームクリア・ゲームオーバー・タイムアップそれぞれで、感じるべき感情に合わせた専用アニメーションを実装しました。</p>
+      <div class="shot-row">
+        <div class="shot"><div class="frame"><img src="GameClear.gif" alt="ゲームクリア演出"></div><div class="cap">GameClear.gif（達成感／オーバーシュート演出）</div></div>
+        <div class="shot"><div class="frame"><img src="gameOver.gif" alt="ゲームオーバー演出"></div><div class="cap">gameOver.gif（残念感／バウンド演出）</div></div>
+        <div class="shot"><div class="frame"><img src="timeUp.gif" alt="タイムアップ演出"></div><div class="cap">timeUp.gif（急停止／スライド演出）</div></div>
+      </div>
+      <h4>3. 演出を支える自作のアニメーションシステム</h4>
+      <p>これらの複雑な演出は、自作の <code>UIAnimation</code> クラスと <code>TaskSchedulerSystem</code> を組み合わせて制御。「何秒後に、どのイージングで、どんなアニメーションを再生するか」をデータとして管理し、演出のタイミング調整がスムーズに行える環境を作成しました。</p>
+    </div>
+    <a class="back-to-toc" href="#worldmap">⬆ ワールドマップへ</a>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="flagpole"><div class="flag"></div></div>
+  <h2 class="pixel">GOAL !!</h2>
+  <p>最後までご覧いただきありがとうございます。GitHubリポジトリとプレイ動画もぜひご覧ください。</p>
+  <p class="credit pixel">Bario / 佐竹 功</p>
+</footer>
+
+<script>
+(function(){
+  var nodes = Array.prototype.slice.call(document.querySelectorAll('.stage-node'));
+  var sections = nodes.map(function(n){ return document.querySelector(n.getAttribute('data-target')); });
+  var coinCountEl = document.getElementById('coinCount');
+  var worldLabelEl = document.getElementById('worldLabel');
+  var visited = new Set();
+
+  nodes.forEach(function(n){
+    n.addEventListener('click', function(e){
+      e.preventDefault();
+      var target = document.querySelector(n.getAttribute('data-target'));
+      if(target){ target.scrollIntoView({behavior:'smooth', block:'start'}); }
+    });
+  });
+
+  if('IntersectionObserver' in window){
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        var idx = sections.indexOf(entry.target);
+        if(idx === -1) return;
+        if(entry.isIntersecting){
+          nodes.forEach(function(n){ n.classList.remove('active'); });
+          nodes[idx].classList.add('active');
+          worldLabelEl.textContent = nodes[idx].querySelector('.dot').textContent;
+          if(!visited.has(idx)){
+            visited.add(idx);
+            coinCountEl.textContent = String(visited.size).padStart(2,'0');
+          }
+        }
+      });
+    }, {threshold:0.4});
+    sections.forEach(function(s){ if(s) observer.observe(s); });
+  }
+
+  document.querySelectorAll('.shot img').forEach(function(img){
+    img.addEventListener('load', function(){ img.closest('.shot').classList.add('has-img'); });
+    img.addEventListener('error', function(){ img.style.display='none'; });
+  });
+})();
+</script>
+
+</body>
+</html>
